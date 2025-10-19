@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ôn tập Lịch sử 11 - Giữa kỳ I</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f6f7fb;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 30px;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 30px;
+      font-size: 2.2em;
+      font-weight: 700;
+    }
+
+    #quiz-box {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+      max-width: 900px;
+      width: 100%;
+    }
+
+    #question {
+      font-size: 1.8em;
+      margin-bottom: 25px;
+      font-weight: 600;
+    }
+
+    .option {
+      display: block;
+      background: #e8e8e8;
+      border: none;
+      padding: 20px 25px;
+      margin: 12px 0;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 1.3em;
+      transition: all 0.2s;
+    }
+
+    .option:hover {
+      background: #d6d6d6;
+    }
+
+    .correct {
+      background: #b4f8c8 !important;
+    }
+
+    .incorrect {
+      background: #ffb3b3 !important;
+    }
+
+    #result {
+      margin-top: 25px;
+      font-weight: bold;
+      font-size: 1.4em;
+    }
+
+    #next-btn {
+      background: #0078ff;
+      color: white;
+      border: none;
+      padding: 15px 25px;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 25px;
+      display: none;
+      font-size: 1.3em;
+      transition: background 0.2s;
+    }
+
+    #next-btn:hover {
+      background: #005fcc;
+    }
+
+    /* 🔥 Add progress styling (if you use the JS tracker) */
+    #progress {
+      font-size: 1.5em;
+      font-weight: bold;
+      color: #0078ff;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Ôn tập Lịch sử 11 - Giữa kỳ I</h1>
+  <button id="mode-btn">Chuyển sang Câu hỏi Đúng/Sai</button> <!-- NEW toggle button -->
+  <div id="quiz-box">
+    <div id="question">Câu hỏi sẽ hiển thị ở đây</div>
+    <img id="tf-img" src="" alt="Hình minh họa" style="max-width: 100%; margin: 20px 0; display: none;">
+    <div id="progress"></div>
+    <div id="options"></div>
+    <div id="result"></div>
+    <button id="next-btn">Câu tiếp theo</button>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "Câu 1: Phát biểu nào sau đây về vai trò của trao đổi chất và chuyển hóa năng lượng đối với sinh vật là không đúng?",
+        options: [
+          "Tất cả các cơ thể sống đều là hệ thống mở, luôn diễn ra đồng thời quá trình trao đổi chất và năng lượng với môi trường",
+          "Năng lượng trong quá trình chuyển hóa vật chất và năng lượng được sử dụng toàn bộ cho các hoạt động sống của sinh vật",
+          "Năng lượng trong quá trình chuyển hóa vật chất và năng lượng một phần được các sinh vật dự trữ, một phần sử dụng cho các hoạt động sống và lượng lớn được giải phóng trở lại môi trường dưới dạng nhiệt",
+          "Cơ thể sử dụng năng lượng ATP cho các hoạt động sống cơ bản và trả lại môi trường một phần năng lượng dưới dạng nhiệt năng"
+        ],
+        correct: 1
+      },
+      {
+        q: "Câu 2: Đối với sinh vật, trao đổi chất và chuyển hóa năng lượng",
+        options: [
+          "Chỉ diễn ra ở cấp độ tế bào",
+          "Chỉ diễn ra ở cấp độ cơ thể",
+          "Chỉ diễn ra ở lục lạp và ti thể",
+          "Diễn ra ở cả cấp tế bào và cơ thể"
+        ],
+        correct: 3
+      },
+      {
+        q: "Câu 3: Phát biểu nào sau đây về vai trò của trao đổi chất và chuyển hóa năng lượng đối với sinh vật là đúng?",
+        options: [
+          "Năng lượng trong quá trình chuyển hóa vật chất và năng lượng được sử dụng toàn bộ cho các hoạt động sống của sinh vật",
+          "Năng lượng trong quá trình chuyển hóa vật chất và năng lượng một phần được các sinh vật dự trữ, một phần sử dụng cho các hoạt động sống và lượng lớn được giải phóng trở lại môi trường dưới dạng nhiệt",
+          "Trao đổi chất không liên quan đến việc sử dụng năng lượng của tế bào",
+          "Năng lượng ATP không tham gia vào các hoạt động sống của cơ thể"
+        ],
+        correct: 1
+      },
+      {
+        q: "Câu 4: Quá trình trao đổi chất ở cơ thể sống là gì?",
+        options: [
+          "Quá trình cơ thể lấy thức ăn từ môi trường ngoài",
+          "Toàn bộ các quá trình thu nhận, biến đổi và thải loại chất trong tế bào và cơ thể",
+          "Quá trình hấp thụ nước và muối khoáng ở rễ cây",
+          "Quá trình vận chuyển các chất trong mạch gỗ và mạch rây"
+        ],
+        correct: 1
+      },
+      {
+        q: "Câu 5: Khái niệm 'chuyển hóa năng lượng' ở sinh vật được hiểu là:",
+        options: [
+          "Quá trình tích lũy mỡ trong cơ thể",
+          "Quá trình chuyển hóa năng lượng ánh sáng thành năng lượng hóa học hoặc ngược lại",
+          "Sự biến đổi từ năng lượng trong các chất hữu cơ thành ATP để cung cấp cho hoạt động sống",
+          "Quá trình tiết năng lượng ra môi trường"
+        ],
+        correct: 2
+      },
+      {
+        q: "Câu 6: Quá trình chuyển hóa năng lượng trong tế bào chủ yếu nhằm mục đích gì?",
+        options: [
+          "Tích lũy năng lượng ánh sáng trong diệp lục",
+          "Biến đổi năng lượng trong chất hữu cơ thành dạng dễ sử dụng cho các hoạt động sống",
+          "Chuyển hóa toàn bộ năng lượng thành nhiệt năng",
+          "Chuyển năng lượng thành mỡ để dự trữ lâu dài"
+        ],
+        correct: 1
+      },
+      {
+        q: "Câu 7: Trong quá trình chuyển hóa năng lượng ở sinh vật, trình tự nào sau đây là đúng?",
+        options: [
+          "(1) → (2) → (3) → (4): Năng lượng hóa học trong chất hữu cơ → Hô hấp tế bào → ATP → Hoạt động sống",
+          "(2) → (1) → (4) → (3)",
+          "(3) → (2) → (1) → (4)",
+          "(1) → (3) → (2) → (4)"
+        ],
+        correct: 0
+      },
+      {
+        q: "Câu 8: Đối với các loài thực vật ở cạn, nước được hấp thụ chủ yếu qua bộ phận nào sau đây?",
+        options: ["Toàn bộ bề mặt cơ thể", "Lông hút của rễ", "Chóp rễ", "Khí khổng"],
+        correct: 1
+      },
+      {
+        q: "Câu 9: Thực vật thuỷ sinh hấp thụ nước qua bộ phận nào sau đây?",
+        options: ["Qua lông hút rễ", "Qua lá", "Qua thân", "Qua bề mặt cơ thể"],
+        correct: 3
+      },
+      {
+        q: "Câu 10: Rễ cây hấp thụ nước từ đất theo cơ chế",
+        options: ["Nhập bào", "Chủ động", "Thẩm tách", "Thẩm thấu"],
+        correct: 3
+      },
+      {
+        q: "Câu 11: Rễ cây hấp thụ khoáng từ đất theo cơ chế",
+        options: ["Nhập bào", "Hấp thu chủ động", "Hấp thụ chủ động và thụ động", "Thẩm thấu"],
+        correct: 2
+      },
+      {
+        q: "Câu 12: Thoát hơi nước qua khí khổng có đặc điểm nào sau đây?",
+        options: ["Vận tốc lớn và có thể điều chỉnh được", "Vận tốc bé và không được điều chỉnh", "Vận tốc lớn nhưng không được điều chỉnh", "Vận tốc bé và có thể điều chỉnh được"],
+        correct: 0
+      },
+      {
+        q: "Câu 13: Thành phần chủ yếu của dịch mạch rây gồm những chất nào sau đây?",
+        options: ["Nước và ion khoáng từ đất vận chuyển lên", "Đường sucrose và các chất hữu cơ khác được tổng hợp từ lá", "Nước và chất vô cơ do rễ hấp thụ", "Sucrose và ion khoáng vận chuyển xuống rễ"],
+        correct: 1
+      },
+      {
+        q: "Câu 14: Thoát hơi nước qua cuticle có đặc điểm nào sau đây?",
+        options: ["Vận tốc lớn và có thể điều chỉnh được", "Vận tốc bé và không được điều chỉnh", "Vận tốc lớn nhưng không được điều chỉnh", "Vận tốc bé và có thể điều chỉnh được"],
+        correct: 1
+      },
+      {
+        q: "Câu 15: Thành phần chủ yếu của dịch mạch gỗ gồm những chất nào sau đây?",
+        options: ["Nước và ion khoáng từ đất vận chuyển lên", "Đường sucrose và các chất hữu cơ khác được tổng hợp từ lá", "Nước và chất vô cơ do rễ hấp thụ", "Sucrose và ion khoáng vận chuyển xuống rễ"],
+        correct: 0
+      },
+      {
+        q: "Câu 16: Khẳng định nào dưới đây về vai trò của nước là không đúng?",
+        options: ["Nước là thành phần cấu tạo tế bào thực vật", "Nước là môi trường liên kết tất cả các bộ phận của cơ thể thực vật", "Nước là môi trường của các phản ứng sinh hóa trong cơ thể thực vật", "Nước điều hòa cân bằng nội môi trong cơ thể thực vật"],
+        correct: 1
+      },
+      {
+        q: "Câu 17: Vào ban ngày nắng nóng, tốc độ thoát hơi nước tăng mạnh, nhưng cây vẫn không bị héo nhanh là nhờ cơ chế nào sau đây?",
+        options: ["Lực đẩy của rễ tăng cường để bù nước", "Lực hút do thoát hơi nước ở lá kéo nước lên thân", "Sự khuếch tán nước từ khí khổng vào tế bào", "Lực liên kết giữa nước và thành mạch gỗ"],
+        correct: 1
+      },
+      {
+        q: "Câu 18: Khi bón phân với nồng độ muối cao vượt mức cho phép, lá cây thường bị héo rũ. Nguyên nhân chủ yếu là do:",
+        options: ["Cây tăng thoát hơi nước để cân bằng", "Nước từ đất thẩm thấu mạnh vào rễ", "Nước trong tế bào rễ thoát ra ngoài môi trường đất có áp suất thẩm thấu cao", "Quá trình vận chuyển khoáng bị đình trệ"],
+        correct: 2
+      },
+      {
+        q: "Câu 19: Buổi sáng sớm độ ẩm không khí cao có thể thấy giọt nước ở mép lá nhiều loại cây thân thảo. Hiện tượng này là do:",
+        options: ["Lực hút do thoát hơi nước kéo nước lên", "Lực đẩy rễ đẩy nước ra ngoài qua thủy khổng", "Quá trình thoát hơi nước ngừng lại hoàn toàn", "Nước dư thừa trong tế bào nhu mô thoát ra ngoài"],
+        correct: 1
+      },
+      {
+        q: "Câu 20: Cắt cây thân thảo đến gần gốc, sau vài phút thấy giọt nhựa rỉ ra ở phần thân bị cắt. Giải thích nào đúng cho hiện tượng trên?",
+        options: ["Nước bị rễ đẩy lên phần trên bị tràn ra", "Nhựa rỉ ra từ các tế bào bị dập nát", "Nhựa do rễ đẩy từ mạch gỗ của rễ lên mạch gỗ ở thân", "Nước từ khoang gian bào tràn ra"],
+        correct: 2
+      },
+      {
+        q: "Câu 21: Một bác nông dân nhận thấy cây lúa vàng lá từ chóp lá nhưng gân lá vẫn còn xanh. Bổ sung nguyên tố nào?",
+        options: ["Phosphorus (P)", "Potassium (K)", "Calcium (Ca)", "Magnesium (Mg)"],
+        correct: 3
+      },
+      {
+        q: "Câu 22: Vườn cam của ông An: lá vàng phần thịt lá nhưng gân vẫn xanh, chủ yếu là lá già, quả kém phát triển. Thiếu nguyên tố nào?",
+        options: ["Calcium", "Iron", "Magnesium", "Zinc"],
+        correct: 2
+      },
+      {
+        q: "Câu 23: Yếu tố nào làm giảm tốc độ thoát hơi nước ở thực vật?",
+        options: ["Cường độ ánh sáng tăng cao", "Nhiệt độ không khí tăng", "Độ ẩm không khí cao", "Gió thổi mạnh"],
+        correct: 2
+      },
+      {
+        q: "Câu 24: Thoát hơi nước mạnh nhất vào thời điểm nào trong ngày?",
+        options: ["Buổi sáng sớm", "Buổi trưa nắng gắt", "Buổi chiều tối", "Ban đêm"],
+        correct: 1
+      },
+      {
+        q: "Câu 25: Yếu tố nào không tác động đến tốc độ thoát hơi nước ở thực vật?",
+        options: ["Ánh sáng", "Hàm lượng nitrogen trong không khí", "Nhiệt độ", "Gió"],
+        correct: 1
+      },
+      {
+        q: "Câu 26: Tốc độ thoát hơi nước mạnh nhất cần điều kiện:",
+        options: ["Lạnh, ẩm và gió", "Nóng, ẩm và không gió", "Nóng, ẩm và có gió", "Nóng, khô và có gió"],
+        correct: 3
+      },
+      {
+        q: "Câu 27: Yếu tố ảnh hưởng trực tiếp đến quá trình hút nước của rễ?",
+        options: ["Hàm lượng đường trong lá", "Hàm lượng muối khoáng trong đất", "Cường độ hô hấp của hạt", "Nồng độ CO₂ trong khí quyển"],
+        correct: 1
+      },
+      {
+        q: "Câu 28: Che bóng tạm thời khi chuyển cây non ra ruộng có tác dụng gì?",
+        options: ["Giúp cây quang hợp mạnh hơn", "Giảm thoát hơi nước, hạn chế mất nước", "Tăng cường trao đổi khí qua lá", "Kích thích rễ phát triển nhanh"],
+        correct: 1
+      },
+      {
+        q: "Câu 29: Phủ rơm hoặc cỏ khô sau khi trồng mía nhằm mục đích gì?",
+        options: ["Làm đất tơi xốp", "Hạn chế thoát hơi nước, giữ ẩm cho đất", "Bổ sung chất khoáng", "Ngăn côn trùng gây hại"],
+        correct: 1
+      },
+      {
+        q: "Câu 30: Trời nắng nóng, rau héo rũ nhưng chiều mát tươi lại. Nguyên nhân?",
+        options: ["Rễ cây không hút được nước", "Thoát hơi nước ban ngày quá mạnh, mất cân bằng với lượng nước hút vào", "Lá cây không quang hợp được", "Rễ thiếu oxy ban ngày"],
+        correct: 1
+      },
+      {
+        q: "Câu 31: Ngập úng lâu ngày làm cây trên cạn vàng lá và chết. Nguyên nhân chính?",
+        options: ["Thiếu ánh sáng cho quang hợp", "Rễ thiếu oxy, giảm hô hấp và hút khoáng", "Thoát hơi nước tăng mạnh", "Vi khuẩn tấn công rễ"],
+        correct: 1
+      },
+      {
+        q: "Câu 32: Cắt bỏ bớt lá khi chuyển cây gỗ lớn nhằm mục đích nào?",
+        options: ["Giảm khối lượng để dễ vận chuyển", "Giảm lượng nước thoát ra, tránh thiếu nước", "Hạn chế cành bị gãy", "Hạn chế bộ lá bị hỏng khi vận chuyển"],
+        correct: 1
+      },
+      {
+        q: "Câu 33: Quang hợp chủ yếu diễn ra ở cơ quan nào của cây?",
+        options: ["Ti thể", "Lá cây", "Lục lạp", "Rễ cây"],
+        correct: 1
+      },
+      {
+        q: "Câu 34: Quang hợp chủ yếu diễn ra ở bào quan nào của cây?",
+        options: ["Ti thể", "Lá cây", "Lục lạp", "Rễ cây"],
+        correct: 2
+      },
+      {
+        q: "Câu 35: Quá trình quang hợp không có vai trò nào sau đây?",
+        options: ["Cung cấp thức ăn cho sinh vật", "Chuyển hoá quang năng thành hoá năng", "Phân giải các chất hữu cơ thành năng lượng", "Điều hoà không khí"],
+        correct: 2
+      },
+      {
+        q: "Câu 36: Chọn giống cây phù hợp với khu vực: A (nắng, >35°C), B (ánh sáng trung bình, 20-25°C). Cây C4 thích hợp trồng ở đâu?",
+        options: ["Cây C3 ở khu A", "Cây C4 ở khu B", "Cây C4 nên trồng ở khu A", "Cả hai khu vực đều thích hợp trồng cây C3 và C4"],
+        correct: 2
+      }
+    ];
+
+
+    const trueFalseQuestions = [
+      {
+        title: "Câu 1: Hình bên mô tả quá trình trao đổi chất và chuyển hóa nǎng lượng trong sinh giới. Các chữ số (1), (2), (3) chú thích cho các nhóm sinh vật khác nhau trong sinh giới gồm nhóm sinh vật sản xuất, nhóm sinh vật tiêu thụ, nhóm sinh vật phân giải. Phân tích hình và xác định đúng hay sai cho mỗi câu sau.",
+        img: "images/question1.png", // <-- add image path
+        statements: [
+          { text: "(1) là nhóm sinh vật sản xuất, bao gồm sinh vật tự dưỡng và sinh vật dị dưỡng.", correct: false },
+          { text: "(2) là sinh vật tiêu thụ và (3) là sinh vật phân giải.", correct: true },
+          { text: "(2) và (3) đều thuộc nhóm sinh vật dị dưỡng.", correct: true },
+          { text: "Năng lượng được giải phóng và trả lại môi trường từ các nhóm sinh vật là nhiệt năng.", correct: true },
+          { text: "Sinh vật phân giải vừa có vai trò kết thúc vòng tuần hoàn vật chất, vừa góp phần duy trì dòng năng lượng trong hệ sinh thái.", correct: true },
+          { text: "Trong chuỗi chuyển hóa năng lượng của hệ sinh thái, năng lượng được truyền từ nhóm (3) → nhóm (2) → nhóm (1).", correct: false },
+          { text: "Khi úa rơm rạ, lá cây khô trong điều kiện ẩm, sau một thời gian đóng úng lên là do hoạt động phân giải chất hữu cơ của nhóm (3) trong hình.", correct: true },
+          { text: "Trong một hồ nước bị ô nhiễm hữu cơ nặng, tảo chết hàng loạt làm giảm năng lượng cung cấp cho nhóm (2) và (3) trong hình.", correct: true },
+          { text: "Khi nông dân đốt rơm rạ sau thu hoạch, toàn bộ năng lượng trong chất hữu cơ của cây lúa được chuyển hóa thành chất dinh dưỡng cho đất, giúp cây trồng phát triển tốt hơn.", correct: false },
+          { text: "Trong bể nuôi cá cảnh có trồng thêm cây thủy sinh, sự tồn tại của cây giúp giảm chất thải hữu cơ và cung cấp oxy cho cá – đây là ví dụ cho mối quan hệ năng lượng giữa các nhóm sinh vật trong hình.", correct: true }
+        ]
+      },
+      {
+        title: "Câu 2: Thủy canh và hấp thu dinh dưỡng",
+        img: "images/question2.png",
+        statements: [
+          { text: "Trong hệ thống thủy canh, rễ cây hấp thụ trực tiếp chất dinh dưỡng từ dung dịch thay vì từ đất.", correct: true },
+          { text: "Hệ thống thủy canh hoàn toàn không cần oxy hòa tan trong dung dịch dinh dưỡng để cây phát triển.", correct: false },
+          { text: "Trong hệ thống thủy canh, cây được trồng trong dung dịch dinh dưỡng thay vì trong đất.", correct: true },
+          { text: "Thủy canh giúp kiểm soát dễ dàng lượng chất dinh dưỡng và độ pH của dung dịch nuôi cây.", correct: true },
+          { text: "Trong thủy canh, cây không thể thực hiện quá trình quang hợp vì không có đất.", correct: false },
+          { text: "Việc tăng thêm Mg trong quá trình phát triển của cây cà chua là không cần thiết vì nồng độ của nó đã cao hơn các nguyên tố khác.", correct: false },
+          { text: "Khi nồng độ ion K⁺ trong dung dịch tăng quá cao, quá trình hấp thụ Ca²⁺ và Mg²⁺ của rễ có thể bị giảm do cạnh tranh giữa các ion.", correct: true },
+          { text: "Trong hệ thống thủy canh, việc sục khí giúp tăng cường quá trình hô hấp của rễ, từ đó thúc đẩy quá trình hấp thu và vận chuyển các chất khoáng lên thân và lá.", correct: true },
+          { text: "Nếu nồng độ N trong dung dịch giảm thấp, lá cây sẽ có màu xanh đậm hơn do tăng tổng hợp diệp lục.", correct: false },
+          { text: "Việc duy trì tỉ lệ cân đối giữa N, P và K trong dung dịch giúp quá trình sinh trưởng của cây diễn ra hài hòa giữa phát triển thân lá và hoa, kết quả.", correct: true },
+          { text: "Khi tăng nồng độ N lên 120 mg/dm³ trong dung dịch, sau một tuần nhận thấy lá non xanh đậm nhưng rễ phát triển chậm, dễ sinh trưởng bền vững, nên tiếp tục duy trì nồng độ nitơ cao để tăng cường quang hợp.", correct: false },
+          { text: "Trong trường hợp có sự cố làm cho hệ thống thủy canh thiếu oxy hòa tan, rễ cây có thể bổ sung đường glucose vào dung dịch để bổ sung oxy tạm thời.", correct: false }
+        ]
+      }
+    ];
+
+    const shortAnswerQuestions = [
+      {
+        q: "Câu 1: \nTrong sinh giới các sinh vật tự dưỡng đóng vai trò là nhóm sinh vật sản xuất, cung cấp nguyên liệu và năng lượng cho nhóm sinh vật dị dưỡng. Cho các vai trò sau đây:\n (1). Cung cấp O2 cho hoạt động sống của các sinh vật.\n (2). Cung cấp thức ăn, nơi ở và nơi sinh sản cho động vật.\n (3). Điều hoà khí hậu.\n (4). Phân hủy các chất hữu cơ trả lại cho môi trường.\n Hãy cho biết sinh vật sản xuất có bao nhiêu vai trò trong số các vai trò đuợc nêu trên?",
+        answer: "3"
+      },
+      {
+        q: "Câu 2: Trong hệ sinh thái, sinh vật phân giải có vai trò quan trọng trong việc tái chế vật chất. Xét các vai trò sau:\n(1) Phân giải chất hữu cơ thành chất vô cơ trả lại môi trường.\n(2) Tham gia chu trình tuần hoàn vật chất.\n(3) Giúp làm sạch môi trường.\n(4) Cung cấp O2 cho hoạt động sống của các sinh vật.\nHãy cho biết sinh vật phân giải có bao nhiêu vai trò trong số các vai trò trên?",
+        answer: "3"
+      },
+      {
+        q: "Câu 4: Trong các dạng tồn tại của Nitrogen sau: NO2-, N2, NO3-, NH4+; cây hấp thụ được nitrogen (N) ở bao nhiêu dạng?",
+        answer: "2"
+      },
+      {
+        q: "Câu 5: Có bao nhiêu con đường hấp thụ ion khoáng từ đất vào tế bào lông hút của rễ cây? Gian bào và tế bào chất",
+        answer: "2"
+      },
+      {
+        q: "Câu 6: Ở thực vật, nước thoát ra khỏi cơ thể qua bao nhiêu con đường chính?",
+        answer: "2"
+      },
+      {
+        q: "Câu 7: Mạch gỗ vận chuyển một chiều các chất được hấp thụ từ rễ lên lá và các cơ quan phía trên của cây. Trong các chất sau mạch gỗ vận chuyển được bao nhiêu chất: nước, muối khoáng hoà tan, amino acid, chất hữu cơ sản phẩm của quang hợp",
+        answer: "3"
+      },
+      {
+        q: "Câu 8: Mạch gỗ vận chuyển một chiều các chất được hấp thụ từ rễ lên lá và các cơ quan phía trên của cây. Có bao nhiêu động lực đảm bảo cho sự vận chuyển chất trong mạch gỗ?",
+        answer: "3"
+      },
+      {
+        q: "Câu 9: mạch rây vận chuyển các chất từ lá đến rễ và các cơ quan dự trữ. Có bao nhiêu động lực đảm bảo cho sự vận chuyển chất trong mạch rây?",
+        answer: "1"
+      },
+      {
+        q: "Câu 10: Mạch rây vận chuyển các chất từ lá đến rễ và các cơ quan dự trữ của cây. Trong các chất sau mạch rây vận chuyển được bao nhiêu chất: các sản phẩm của quang hợp, các ion khoáng tái sử dụng, nước hấp thụ từ lông hút,",
+        answer: "2"
+      },
+      {
+        q: "Câu 11:  Hai nhóm học sinh tiến hành thí nghiệm chứng minh vai trò của đai Caspary ở tế bào nội bì của rễ như sau: Lấy một chậu cây, một máy đo cường độ quang hợp và một dung dịch X có tác dụng ức chế quá trình quang hợp của cây.\n•\tNhóm 1: Cho chất ức chế quang hợp vào dung dịch dinh dưỡng rồi tưới trực tiếp vào rễ cây, sau đó đo cường độ quang hợp.\n•\tNhóm 2: Phun chất ức chế quang hợp lên bề mặt lá, sau đó đo cường độ quang hợp.\nTheo lí thuyết, cây của nhóm nào vẫn có khả năng quang hợp?",
+        answer: "1"
+      },
+      {
+        q: "Câu 12: Cân bằng nước khi lượng nước hấp thu vào bằng hoặc lớn hơn lượng nước lượng nước thoát ra. Khi lượng nước thoát ra lớn hơn lượng nước hấp thu, mất cân bằng nước lá và thân non khô héo. Trong một thí nghiệm, học sinh A xác định được lượng nước thoát ra và lượng nước hút vào của mỗi cây trong cùng một đơn vị thời gian như sau:\nCây\t1\t2\t3\t4\nLượng nước hút vào\t27g\t31g\t32g\t30g\nLượng nước thoát ra\t29g\t32g\t30g\t33g\nTheo lí thuyết, cây số mấy không bị héo?",
+        answer: "3"
+      },
+      {
+        q: "Câu 13: Trong các nhân tố sau: \n(1) ánh sáng.                             (2) nhiệt độ\n(3)loại đất.                                 (4) tốc độ gió\nCó bao nhiêu nhân tố ảnh hưởng trực tiếp đến tốc độ thoát hơi nước của cây?",
+        answer: "3"
+      },
+      {
+        q: "Câu 14: Trong các nhân tố:\n(1) lượng nước trong đất.                (2) pH đất\n(3) ánh sáng.                                   (4) chất dinh dưỡng. \nCó bao nhiêu nhân tố ảnh hưởng đến khả năng hấp thụ ion khoáng của rễ?",
+        answer: "3"
+      },
+      {
+        q: "Câu 15: Trong các điều kiện môi trường: \n(1) ánh sáng mạnh.                          (2) ánh sáng yếu\n(3) thiếu nước.                                 (4) độ ẩm thấp.  \nCó bao nhiêu điều kiện làm giảm thoát hơi nước ở lá?",
+        answer: "2"
+      },
+      {
+        q: "Câu 16: Xét các quá trình sinh lý như sau: \n   (1). Hấp thụ nước; \n   (2). Vận chuyển nước trong cây; \n   (3). Trao đổi khoáng; \n   (4). Thoát hơi nước. \nCó bao nhiêu quá trình sinh lí ở thực vật nêu trên chịu ảnh hưởng bởi ánh sáng?",
+        answer: "1"
+      },
+      {
+        q: "Câu 17: Trong các yếu tố môi trường sau đây: ánh sáng, nước, nhiệt độ, khí O2, khí CO2,. Có bao nhiêu yếu tố ảnh hưởng đến quang hợp ở thực vật.",
+        answer: "5"
+      },
+      {
+        q: "Câu 18: Trong các sản phẩm trao đổi chất và chuyển hoá năng lượng ở thực vật sau đây: C6H12O6, CO2,  N2, O2,. Có bao nhiêu chất là  sản phẩm của quá trình quang hợp.",
+        answer: "2"
+      },
+      {
+        q: "Câu 19: Trong các cơ quan sau ở cây thuỷ sinh: lá, rễ, hoa, thân non. Có bao nhiêu cơ quan có thể diễn ra quang hợp ở thực vật?",
+        answer: "2"
+      },
+      {
+        q: "Câu 20: Trong các giai đoạn sau: pha sáng, chu trình Canvin, hô hấp sáng, đường phân.\nCó bao nhiêu giai đoạn là các pha chính của quang hợp ở thực vật?",
+        answer: "2"
+      },
+      {
+        q: "Câu 21: Trong các chất sau: ATP, NADPH, O₂, H₂O. Có bao nhiêu chất là sản phẩm trực tiếp của pha sáng trong quang hợp?",
+        answer: "3"
+      },
+      {
+        q: "Câu 22: Hình dưới đây mô tả cấu tạo của lục lạp và sơ đồ quang hợp ở tế bào thực vật.\nHãy phân tích hình ảnh và cho biết phát biểu nào sau đây là đúng? (Viết liên theo thứ tự từ bé đến lớn)\n\n \n1. Tại [1] thực hiện quá trình phân li nước.\n2. Tại [2] thực hiện quá trình cố định CO₂ khí quyển.\n3. [3] = NADPH; [4] = ATP; [5] = CO₂; [6] = O₂.\n4. Trên [1] có nhiều sắc tố quang hợp, là nơi diễn ra phân li nước và tạo ATP.",
+        answer: "124"
+      }
+    ];
+
+    let usedIndices = [];
+    let currentQuestionIndex = -1;
+    let answeredCount = 0;
+    let correctCount = 0;
+    let currentMode = "mcq";
+
+    let tfQuestionIndex = 0; // Which big question (Câu 1, Câu 2)
+    let tfStatementIndex = 0; // Which statement inside that question
+
+    let saOrder = [];
+    let currentSAIndex = 0;
+
+    // Element references
+    const questionEl = document.getElementById('question');
+    const optionsEl = document.getElementById('options');
+    const resultEl = document.getElementById('result');
+    const nextBtn = document.getElementById('next-btn');
+    const progressEl = document.getElementById('progress');
+    const modeBtn = document.getElementById('mode-btn');
+    const saImg = document.getElementById('tf-img'); // reuse for TF images
+
+    // ================== UTILITY ==================
+    function shuffleArray(arr) {
+      return arr.sort(() => Math.random() - 0.5);
+    }
+
+    function initSAOrder() {
+      saOrder = shuffleArray([...Array(shortAnswerQuestions.length).keys()]);
+      currentSAIndex = 0;
+    }
+
+    // ================== PROGRESS ==================
+    function updateProgress() {
+      if (currentMode === "tf") {
+        const totalStatements = trueFalseQuestions.reduce(
+          (sum, q) => sum + q.statements.length,
+          0
+        );
+        progressEl.textContent = `Đã trả lời: ${answeredCount}/${totalStatements} | Đúng: ${correctCount} ✅`;
+      } else if (currentMode === "sa") {
+        progressEl.textContent = `Đã trả lời: ${answeredCount}/${shortAnswerQuestions.length} | Đúng: ${correctCount} ✅`;
+      } else {
+        progressEl.textContent = `Đã trả lời: ${answeredCount}/${questions.length} | Đúng: ${correctCount} ✅`;
+      }
+    }
+
+    // ================== RANDOM MCQ ==================
+    function getRandomQuestionIndex(qList) {
+      if (usedIndices.length === qList.length) usedIndices = [];
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * qList.length);
+      } while (usedIndices.includes(idx));
+      usedIndices.push(idx);
+      return idx;
+    }
+
+    // ================== SHOW QUESTION ==================
+    function showQuestion() {
+      resultEl.textContent = '';
+      nextBtn.style.display = 'none';
+      optionsEl.innerHTML = '';
+      saImg.style.display = 'none';
+
+      if (currentMode === "mcq") {
+        currentQuestionIndex = getRandomQuestionIndex(questions);
+        const q = questions[currentQuestionIndex];
+        questionEl.textContent = q.q;
+
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.textContent = opt;
+          btn.className = 'option';
+          btn.onclick = () => selectOption(btn, i);
+          optionsEl.appendChild(btn);
+        });
+
+      } else if (currentMode === "tf") {
+        const q = trueFalseQuestions[tfQuestionIndex];
+        const s = q.statements[tfStatementIndex];
+        questionEl.innerHTML = `<b>${q.title}</b><br><br>${s.text}`;
+
+        if (q.img) {
+          saImg.src = q.img;
+          saImg.style.display = 'block';
+        }
+
+        ["Đúng", "Sai"].forEach((text, val) => {
+          const btn = document.createElement('button');
+          btn.className = 'option';
+          btn.textContent = text;
+          btn.onclick = () => selectTF(btn, val === 0 ? true : false);
+          optionsEl.appendChild(btn);
+        });
+
+      } else if (currentMode === "sa") {
+        if (saOrder.length === 0) initSAOrder();
+        const q = shortAnswerQuestions[saOrder[currentSAIndex]];
+        questionEl.textContent = q.q;
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.placeholder = "Nhập câu trả lời của bạn...";
+        input.style.padding = "10px";
+        input.style.width = "100%";
+        input.style.fontSize = "1.2em";
+        input.style.marginBottom = "15px";
+        optionsEl.appendChild(input);
+
+        const submitBtn = document.createElement('button');
+        submitBtn.textContent = "Kiểm tra";
+        submitBtn.className = "option";
+        submitBtn.onclick = () => {
+          const userAnswer = input.value.trim().toLowerCase();
+          const correctAnswer = q.answer.toLowerCase();
+          if (userAnswer === correctAnswer) {
+            resultEl.textContent = "✅ Chính xác!";
+            correctCount++;
+          } else {
+            resultEl.textContent = `❌ Sai rồi. Đáp án đúng: ${q.answer}`;
+          }
+          answeredCount++;
+          updateProgress();
+          submitBtn.disabled = true;
+          input.disabled = true;
+          nextBtn.style.display = "inline-block";
+        };
+        optionsEl.appendChild(submitBtn);
+      }
+
+      updateProgress();
+    }
+
+    // ================== SELECT MCQ ==================
+    function selectOption(button, index) {
+      const q = questions[currentQuestionIndex];
+      document.querySelectorAll('.option').forEach(btn => btn.disabled = true);
+
+      if (index === q.correct) {
+        button.classList.add('correct');
+        resultEl.textContent = '✅ Chính xác!';
+        correctCount++;
+      } else {
+        button.classList.add('incorrect');
+        const correctBtn = [...document.querySelectorAll('.option')][q.correct];
+        correctBtn.classList.add('correct');
+        resultEl.textContent = '❌ Sai rồi. Đáp án đúng: ' + q.options[q.correct];
+      }
+
+      answeredCount++;
+      updateProgress();
+      nextBtn.style.display = 'inline-block';
+    }
+
+    // ================== SELECT TF ==================
+    function selectTF(button, choice) {
+      const s = trueFalseQuestions[tfQuestionIndex].statements[tfStatementIndex];
+      document.querySelectorAll('.option').forEach(btn => btn.disabled = true);
+
+      if (choice === s.correct) {
+        button.classList.add('correct');
+        resultEl.textContent = '✅ Chính xác!';
+        correctCount++;
+      } else {
+        button.classList.add('incorrect');
+        resultEl.textContent = '❌ Sai rồi.';
+      }
+
+      answeredCount++;
+      updateProgress();
+      nextBtn.style.display = 'inline-block';
+    }
+
+    // ================== NEXT ==================
+    nextBtn.addEventListener('click', () => {
+      if (currentMode === "tf") {
+        const q = trueFalseQuestions[tfQuestionIndex];
+        if (tfStatementIndex < q.statements.length - 1) {
+          tfStatementIndex++;
+        } else if (tfQuestionIndex < trueFalseQuestions.length - 1) {
+          tfQuestionIndex++;
+          tfStatementIndex = 0;
+        } else {
+          questionEl.textContent = "🎉 Bạn đã hoàn thành tất cả câu hỏi Đúng/Sai!";
+          optionsEl.innerHTML = '';
+          nextBtn.style.display = 'none';
+          return;
+        }
+      } else if (currentMode === "sa") {
+        currentSAIndex++;
+        if (currentSAIndex >= shortAnswerQuestions.length) {
+          alert("🎉 Bạn đã hoàn thành tất cả câu hỏi SA! Bắt đầu lại với thứ tự mới!");
+          initSAOrder();
+          currentSAIndex = 0;
+        }
+      }
+      showQuestion();
+    });
+
+    // ================== MODE SWITCH ==================
+    modeBtn.addEventListener('click', () => {
+      if (currentMode === "mcq") currentMode = "tf";
+      else if (currentMode === "tf") currentMode = "sa";
+      else currentMode = "mcq";
+
+      usedIndices = [];
+      answeredCount = 0;
+      correctCount = 0;
+      tfQuestionIndex = 0;
+      tfStatementIndex = 0;
+      saOrder = [];
+      currentSAIndex = 0;
+      resultEl.textContent = '';
+
+      modeBtn.textContent =
+        currentMode === "mcq"
+          ? "Chuyển sang Câu hỏi Đúng/Sai"
+          : currentMode === "tf"
+            ? "Chuyển sang Câu hỏi Trắc nghiệm SA"
+            : "Chuyển sang Trắc nghiệm";
+
+      showQuestion();
+    });
+
+    // ================== INIT ==================
+    window.onload = () => {
+      initSAOrder();
+      showQuestion();
+    };
+  </script>
+</body>
+
+</html>
